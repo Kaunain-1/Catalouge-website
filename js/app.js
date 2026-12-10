@@ -25,12 +25,11 @@ function applyAppearance() {
   if (/^#[0-9a-f]{6}$/i.test(a.secondary || "")) root.setProperty("--secondary", a.secondary);
   if (/^#[0-9a-f]{6}$/i.test(a.accent || "")) root.setProperty("--accent", a.accent);
   const fonts = {
-    condensed: ['"Anton", "Archivo", system-ui, sans-serif', '"Inter", system-ui, sans-serif'],
-    dossier: ['"Archivo", "Inter", system-ui, sans-serif', '"Inter", system-ui, sans-serif'],
+    jakarta: ['"Plus Jakarta Sans", "Inter", system-ui, sans-serif', '"Inter", system-ui, sans-serif'],
     serif: ['"Instrument Serif", Georgia, serif', '"Inter", system-ui, sans-serif'],
     inter: ['"Inter", system-ui, sans-serif', '"Inter", system-ui, sans-serif']
   };
-  const [disp, body] = fonts[a.font] || fonts.condensed;
+  const [disp, body] = fonts[a.font] || fonts.jakarta;
   root.setProperty("--font-display", disp);
   root.setProperty("--font-body", body);
 }
@@ -156,7 +155,6 @@ function HomeView() {
   </section>` : ""}
 
   <section class="section" style="padding-top:20px">
-    <span class="chapter-mark" aria-hidden="true">01</span>
     <div class="container">
       <div class="section-head reveal">
         <span class="eyebrow">Product Classification</span>
@@ -182,7 +180,6 @@ function HomeView() {
 
   ${h.showFeatured !== false ? `
   <section class="section alt">
-    <span class="chapter-mark" aria-hidden="true">02</span>
     <div class="container">
       <div class="section-head reveal">
         <span class="eyebrow">Featured Selection</span>
@@ -217,7 +214,6 @@ function HomeView() {
 
   ${h.showWhy !== false ? `
   <section class="section">
-    <span class="chapter-mark" aria-hidden="true">03</span>
     <div class="container">
       <div class="section-head reveal">
         <span class="eyebrow">Why Choose Us</span>
@@ -230,21 +226,20 @@ function HomeView() {
           ["02", "Certified, Auditable Brands", "IS / IEC / EN marked products with test certificates available for vendor-registration and safety audits."],
           ["03", "Pan-India Dispatch & GST Billing", "Ex-stock lines leave Pune within 48 hours. GST invoices make input tax credit straightforward for buyers."],
           ["04", "After-Sales & Spares Support", "Service kits, spares and consumables stocked locally, with turnaround commitments on warranty claims."]
-        ].map(([n, t, d]) => `<article class="info-card reveal"><span class="card-num">${n}</span><h3>${t}</h3><p>${d}</p></article>`).join("")}
+        ].map(([n, t, d]) => `<article class="info-card reveal"><span class="card-dot" aria-hidden="true"></span><h3>${t}</h3><p>${d}</p></article>`).join("")}
       </div>
     </div>
   </section>` : ""}
 
   ${h.showIndustries !== false ? `
   <section class="section alt">
-    <span class="chapter-mark" aria-hidden="true">04</span>
     <div class="container">
       <div class="section-head center reveal">
         <span class="eyebrow">Where We Supply</span>
         <h2>Industries We Serve</h2>
       </div>
       <div class="grid grid-3">
-        ${industries.map((ind, i) => `<article class="info-card reveal"><span class="card-num">IND·0${i + 1}</span><h3>${esc(ind.title)}</h3><p>${esc(ind.text)}</p></article>`).join("")}
+        ${industries.map((ind) => `<article class="info-card reveal"><span class="card-dot" aria-hidden="true"></span><h3>${esc(ind.title)}</h3><p>${esc(ind.text)}</p></article>`).join("")}
       </div>
       <p style="text-align:center; margin-top:28px;"><a class="btn btn-outline" href="#/industries">Explore industries ↗</a></p>
     </div>
@@ -252,7 +247,6 @@ function HomeView() {
 
   ${h.showTrust !== false ? `
   <section class="section">
-    <span class="chapter-mark" aria-hidden="true">05</span>
     <div class="container">
       <div class="section-head center reveal">
         <span class="eyebrow">Customer Trust</span>
@@ -489,7 +483,7 @@ function IndustriesView() {
   </div></section>
   <section class="section"><div class="container">
     <div class="grid grid-3">
-      ${industries.map((ind, i) => `<article class="info-card reveal"><span class="card-num">IND·0${i + 1}</span><h3>${esc(ind.title)}</h3><p>${esc(ind.text)}</p>
+      ${industries.map((ind) => `<article class="info-card reveal"><span class="card-dot" aria-hidden="true"></span><h3>${esc(ind.title)}</h3><p>${esc(ind.text)}</p>
         <p style="margin-top:14px;"><a class="btn btn-outline btn-sm" href="#/contact">Discuss your requirement ↗</a></p></article>`).join("")}
     </div>
   </div></section>`;
@@ -522,7 +516,7 @@ function AboutView() {
           ["Rapid Dispatch", "48-hour ex-stock dispatch from Pune with tracked pan-India freight partners."],
           ["Specification Support", "Engineers review BOQs and drawings before quoting, preventing wrong-model surprises at site."],
           ["Pan-India Network", "Delivery into 28 states with regional spares and service coordination."]
-        ].map(([t, d], i) => `<article class="info-card reveal"><span class="card-num">V·0${i + 1}</span><h3>${t}</h3><p>${d}</p></article>`).join("")}
+        ].map(([t, d]) => `<article class="info-card reveal"><span class="card-dot" aria-hidden="true"></span><h3>${t}</h3><p>${d}</p></article>`).join("")}
       </div>
     </div>
   </div></section>`;

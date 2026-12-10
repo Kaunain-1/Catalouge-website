@@ -690,13 +690,13 @@ function panelAppearance(main) {
     <form class="panel" id="appearanceForm">
       <div class="form-grid-2">
         <div class="field"><label>Primary brand colour</label>
-          <div class="color-row"><input type="color" id="afPrimary" value="${hex(a.primary, "#12141a")}"><code id="afPrimaryVal">${esc(hex(a.primary, "#12141a").toUpperCase())}</code></div></div>
+          <div class="color-row"><input type="color" id="afPrimary" value="${hex(a.primary, "#191a23")}"><code id="afPrimaryVal">${esc(hex(a.primary, "#191a23").toUpperCase())}</code></div></div>
         <div class="field"><label>Accent colour</label>
           <div class="color-row"><input type="color" id="afAccent" value="${hex(a.accent, "#6c5ce7")}"><code id="afAccentVal">${esc(hex(a.accent, "#6c5ce7").toUpperCase())}</code></div></div>
       </div>
       <div class="form-grid-2">
         <div class="field"><label>Secondary colour</label>
-          <div class="color-row"><input type="color" id="afSecondary" value="${hex(a.secondary, "#5b6472")}"><code id="afSecondaryVal">${esc(hex(a.secondary, "#5b6472").toUpperCase())}</code></div></div>
+          <div class="color-row"><input type="color" id="afSecondary" value="${hex(a.secondary, "#6b6f7d")}"><code id="afSecondaryVal">${esc(hex(a.secondary, "#6b6f7d").toUpperCase())}</code></div></div>
         <div class="field"><label for="afAdminTheme">Admin dashboard theme</label>
           <select id="afAdminTheme">
             <option value="light" ${a.adminTheme !== "dark" ? "selected" : ""}>Light</option>
@@ -705,8 +705,7 @@ function panelAppearance(main) {
       </div>
       <div class="field"><label for="afFont">Typography</label>
         <select id="afFont">
-          <option value="condensed" ${a.font === "condensed" ? "selected" : ""}>Anton condensed headings (default)</option>
-          <option value="dossier" ${a.font === "dossier" ? "selected" : ""}>Archivo headings</option>
+          <option value="jakarta" ${a.font === "jakarta" ? "selected" : ""}>Plus Jakarta Sans headings (default)</option>
           <option value="serif" ${a.font === "serif" ? "selected" : ""}>Instrument Serif headings</option>
           <option value="inter" ${a.font === "inter" ? "selected" : ""}>Inter throughout</option>
         </select>
@@ -730,7 +729,7 @@ function panelAppearance(main) {
     render();
   });
   $("#afReset").addEventListener("click", () => {
-    Object.assign(a, { primary: "#12141a", secondary: "#5b6472", accent: "#6c5ce7", font: "condensed", adminTheme: "light" });
+    Object.assign(a, { primary: "#191a23", secondary: "#6b6f7d", accent: "#6c5ce7", font: "jakarta", adminTheme: "light" });
     save("appearance", a);
     persist();
     toast("Appearance reset to brand defaults.");

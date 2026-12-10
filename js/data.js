@@ -336,10 +336,10 @@ export const seedHomepage = {
 };
 
 export const seedAppearance = {
-  primary: "#12141a",
-  secondary: "#5b6472",
+  primary: "#191a23",
+  secondary: "#6b6f7d",
   accent: "#6c5ce7",
-  font: "condensed",
+  font: "jakarta",
   adminTheme: "light"
 };
 

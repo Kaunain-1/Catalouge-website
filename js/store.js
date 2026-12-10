@@ -9,7 +9,7 @@ import {
   seedSettings, seedHomepage, seedAppearance
 } from "./data.js";
 
-const PREFIX = "meridian-v6-";
+const PREFIX = "meridian-v7-";
 const KEYS = ["products", "categories", "inquiries", "settings", "homepage", "appearance"];
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
