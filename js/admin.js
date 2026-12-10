@@ -579,7 +579,7 @@ function panelHomepage(main) {
             </div></div>
         </div>`).join("")}
       <h3 style="margin-top:8px;">Section visibility</h3>
-      <label class="check-row"><input type="checkbox" id="hvFeatured" ${h.showFeatured !== false ? "checked" : ""}> Featured, Popular &amp; Latest product sections</label>
+      <label class="check-row"><input type="checkbox" id="hvFeatured" ${h.showFeatured !== false ? "checked" : ""}> Latest Additions &amp; All Products sections</label>
       <label class="check-row"><input type="checkbox" id="hvStats" ${h.showStats !== false ? "checked" : ""}> Statistics band</label>
       <label class="check-row"><input type="checkbox" id="hvWhy" ${h.showWhy !== false ? "checked" : ""}> Why Choose Us</label>
       <label class="check-row"><input type="checkbox" id="hvInd" ${h.showIndustries !== false ? "checked" : ""}> Industries section (homepage)</label>

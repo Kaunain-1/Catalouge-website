@@ -1,15 +1,17 @@
 # Render Blueprint — zero-build deployment (fault-proof).
 # The site is served directly by the dependency-free static server in
 # utils/serve.js, which reads Render's $PORT. No build step can fail:
-# `npm ci` only installs the locked dependencies (Vite included, though
-# the runtime server does not need it). For an optimized bundle instead,
-# change buildCommand to `npm ci && npm run build` and startCommand to
+# the build only installs dependencies (Vite included, though the runtime
+# server does not need it). No lockfile is committed on purpose — Render
+# warns when a lockfile from another package manager is present.
+# For an optimized bundle instead, change buildCommand to
+# `npm install && npm run build` and startCommand to
 # `npm run preview -- --host 0.0.0.0 --port $PORT`.
 services:
   - type: web
     name: sample-catalogue
     runtime: node
-    buildCommand: npm ci
+    buildCommand: npm install
     startCommand: node utils/serve.js
     envVars:
       - key: NODE_ENV

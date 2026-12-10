@@ -119,9 +119,7 @@ const headlineHTML = (t) => {
 
 function HomeView() {
   const h = state.homepage;
-  const featured = state.products.filter((p) => p.featured).slice(0, 4);
   const latest = [...state.products].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))).slice(0, 4);
-  const popular = [...state.products].filter((p) => p.availability === "In Stock").slice(0, 4);
   const heroImg = h.heroImage || CATEGORY_IMAGES.hero;
   return `
   <section class="hero">
@@ -182,33 +180,44 @@ function HomeView() {
   <section class="section alt">
     <div class="container">
       <div class="section-head reveal">
-        <span class="eyebrow">Featured Selection</span>
-        <h2>Featured Products</h2>
-        <p>Lines our engineers specify most often on live plant and warehouse projects.</p>
+        <span class="eyebrow">New to the Catalogue</span>
+        <h2>Latest Additions</h2>
+        <p>The newest equipment and consumables added across all departments.</p>
       </div>
-      <div class="grid grid-products">${featured.map((p, i) => productCard(p, i * 60)).join("") || `<div class="empty-state"><h3>No featured products yet</h3></div>`}</div>
+      <div class="grid grid-products">${latest.map((p, i) => productCard(p, i * 60)).join("")}</div>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
       <div class="section-head reveal">
-        <span class="eyebrow">Popular Right Now</span>
-        <h2>Most-Ordered Lines</h2>
-        <p>In-stock best sellers moving daily to customer sites across India.</p>
+        <span class="eyebrow">Complete Range</span>
+        <h2>All Products</h2>
+        <p>Every line in the catalogue — ${state.products.length} products across ${state.categories.length} departments. Search or filter right here, or open the full catalogue for subcategory and availability filters.</p>
       </div>
-      <div class="grid grid-products">${popular.map((p, i) => productCard(p, i * 60)).join("")}</div>
-    </div>
-  </section>
-
-  <section class="section alt">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="eyebrow">New to the Catalogue</span>
-        <h2>Latest Additions</h2>
-        <p>The newest equipment and consumables added across all departments.</p>
+      <div class="home-catalog">
+        <aside class="home-filters" aria-label="Product preview filters">
+          <div class="field" style="margin-bottom:14px;">
+            <label for="homeSearch">Search name / SKU</label>
+            <input id="homeSearch" type="search" placeholder="e.g. pallet truck, MT-PT…">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Category</label>
+            <div class="cat-list" id="homeCatList"></div>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" id="homeClear" style="width:100%; margin-top:16px;">Clear filters</button>
+          <a class="btn btn-accent btn-sm" href="#/products" style="width:100%; margin-top:10px;">Open Full Catalogue ↗</a>
+        </aside>
+        <div class="home-panel">
+          <div class="home-panel-meta">
+            <strong id="homeResultCount"></strong>
+            <span>Scroll to browse</span>
+          </div>
+          <div class="home-box" id="homeCatalogBox" tabindex="0" aria-label="Product preview list. Scroll inside this panel to browse products.">
+            <div class="grid grid-products" id="homeCatalogGrid"></div>
+          </div>
+        </div>
       </div>
-      <div class="grid grid-products">${latest.map((p, i) => productCard(p, i * 60)).join("")}</div>
     </div>
   </section>` : ""}
 
@@ -274,6 +283,47 @@ function HomeView() {
       </div>
     </div>
   </section>`;
+}
+
+/* --- Homepage All Products preview (mini catalogue) --- */
+const homeCatalog = { q: "", cat: "All" };
+function renderHomeCatalog() {
+  const listEl = $("#homeCatList");
+  const grid = $("#homeCatalogGrid");
+  if (!listEl || !grid) return;
+  listEl.innerHTML = [
+    `<button type="button" class="cat-btn ${homeCatalog.cat === "All" ? "active" : ""}" data-home-cat="All">All Products <span>${state.products.length}</span></button>`,
+    ...state.categories.map((c) => {
+      const n = state.products.filter((p) => p.category === c.name).length;
+      return `<button type="button" class="cat-btn ${homeCatalog.cat === c.name ? "active" : ""}" data-home-cat="${esc(c.name)}">${esc(c.name)} <span>${n}</span></button>`;
+    })
+  ].join("");
+  const q = homeCatalog.q.trim().toLowerCase();
+  const filtered = state.products.filter((p) =>
+    (homeCatalog.cat === "All" || p.category === homeCatalog.cat) &&
+    (!q || `${p.name} ${p.sku || ""} ${p.category} ${p.subcategory || ""}`.toLowerCase().includes(q)));
+  const countEl = $("#homeResultCount");
+  if (countEl) countEl.textContent = `${filtered.length} of ${state.products.length} products`;
+  grid.innerHTML = filtered.length
+    ? filtered.map((p, i) => productCard(p, Math.min(i, 8) * 40)).join("")
+    : `<div class="empty-state"><h3>No products match</h3><p>Try another search or category.</p></div>`;
+  const box = $("#homeCatalogBox");
+  if (box) box.scrollTop = 0;
+  bindInquire(grid);
+  $$("#homeCatList [data-home-cat]").forEach((b) => b.addEventListener("click", () => {
+    homeCatalog.cat = b.dataset.homeCat;
+    renderHomeCatalog();
+  }));
+}
+function bindHomeCatalog() {
+  if (!$("#homeCatalogGrid")) return;
+  renderHomeCatalog();
+  $("#homeSearch")?.addEventListener("input", (e) => { homeCatalog.q = e.target.value; renderHomeCatalog(); });
+  $("#homeClear")?.addEventListener("click", () => {
+    homeCatalog.q = ""; homeCatalog.cat = "All";
+    const s = $("#homeSearch"); if (s) s.value = "";
+    renderHomeCatalog();
+  });
 }
 
 /* --- Catalogue state (module-level so filters survive re-renders) --- */
@@ -708,7 +758,7 @@ function renderRoute(scrollTop = true) {
     a.dataset.nav === name || (name === "product" && a.dataset.nav === "products")));
 
   if (name === "home") {
-    view.innerHTML = HomeView(); setMeta(match.title, match.desc); bindInquire(view);
+    view.innerHTML = HomeView(); setMeta(match.title, match.desc); bindInquire(view); bindHomeCatalog();
     const mc = $("#meshCanvas");
     if (mc) meshStop = initMesh(mc);
   }

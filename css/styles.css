@@ -395,6 +395,51 @@ select.mini { padding: 7px 11px; border: 1px solid var(--border); border-radius:
 .recent-row img { width: 46px; height: 36px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
 .recent-row small { display: block; color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
 
+/* ---------- Homepage All Products catalogue panel ---------- */
+.home-catalog { display: grid; grid-template-columns: 262px minmax(0, 1fr); gap: 22px; align-items: start; }
+.home-filters { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 22px; box-shadow: var(--shadow-sm); position: sticky; top: calc(var(--header-h) + 16px); }
+.home-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-sm); }
+.home-panel-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 20px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.home-panel-meta strong { color: var(--ink); font-size: 14px; }
+.home-box { height: 648px; overflow-y: auto; padding: 18px; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+.home-box::-webkit-scrollbar { width: 8px; }
+.home-box::-webkit-scrollbar-thumb { background: rgba(108,92,231,.45); border-radius: var(--radius-pill); }
+.home-box::-webkit-scrollbar-track { background: transparent; }
+.home-box .grid-products { grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); }
+
+/* ---------- Premium classic scrollbar ---------- */
+/* Slim floating pill thumb in the site's indigo gradient; transparent track
+   so it sits elegantly on any surface (page, panels, admin, modals). */
+html, .home-box, .admin-main, .admin-sidebar, .modal {
+  scrollbar-width: thin;
+  scrollbar-color: #8b7cf0 transparent;
+}
+html::-webkit-scrollbar, .home-box::-webkit-scrollbar, .admin-main::-webkit-scrollbar,
+.admin-sidebar::-webkit-scrollbar, .modal::-webkit-scrollbar {
+  width: 10px; height: 10px;
+}
+html::-webkit-scrollbar-track, .home-box::-webkit-scrollbar-track, .admin-main::-webkit-scrollbar-track,
+.admin-sidebar::-webkit-scrollbar-track, .modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+html::-webkit-scrollbar-thumb, .home-box::-webkit-scrollbar-thumb, .admin-main::-webkit-scrollbar-thumb,
+.admin-sidebar::-webkit-scrollbar-thumb, .modal::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #9d8cff 0%, #6c5ce7 55%, #5546d6 100%);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--radius-pill);
+  transition: background .2s ease;
+}
+html::-webkit-scrollbar-thumb:hover, .home-box::-webkit-scrollbar-thumb:hover, .admin-main::-webkit-scrollbar-thumb:hover,
+.admin-sidebar::-webkit-scrollbar-thumb:hover, .modal::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #6c5ce7 0%, #5546d6 60%, #4335b8 100%);
+  background-clip: padding-box;
+}
+html::-webkit-scrollbar-corner, .home-box::-webkit-scrollbar-corner, .admin-main::-webkit-scrollbar-corner,
+.admin-sidebar::-webkit-scrollbar-corner, .modal::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
   .main-nav a:not(.btn) { padding: 8px 10px; font-size: 13px; }
@@ -405,6 +450,9 @@ select.mini { padding: 7px 11px; border: 1px solid var(--border); border-radius:
   .main-nav .nav-cta { display: none; }
 }
 @media (max-width: 1020px) {
+  .home-catalog { grid-template-columns: 1fr; }
+  .home-filters { position: static; }
+  .home-box { height: 62vh; }
   .hero-in { grid-template-columns: 1fr; padding: 56px 0 52px; }
   .hero-visual img { height: 320px; }
   .chip-a { left: 12px; } .chip-b { right: 12px; }
