@@ -1,0 +1,19 @@
+{
+  "name": "sample-catalogue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Premium corporate product catalogue + admin dashboard (frontend demonstration, localStorage persistence)",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node utils/serve.js",
+    "dev": "vite --port 5174",
+    "build": "vite build",
+    "preview": "vite preview --port 4174"
+  },
+  "dependencies": {
+    "vite": "^6.0.0"
+  }
+}
