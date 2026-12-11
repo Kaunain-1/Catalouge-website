@@ -119,16 +119,6 @@ export const PRODUCTS = [
   }
 ];
 
-// ---------------------------------------------------------------------------
-// ADMIN LOGIN (demo fallback) — change your admin email/password HERE.
-// When Supabase is connected (js/config.js), real logins use Supabase Auth
-// accounts instead; this demo pair only works as a fallback until then.
-// ---------------------------------------------------------------------------
-export const ADMIN = {
-  email: "catalogue@gmail.com",
-  password: "admin@123"
-};
-
 export const COMPANY = {
   name: "Apex Pipes",
   fullName: "Apex Pipes & Fittings",

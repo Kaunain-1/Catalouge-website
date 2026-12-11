@@ -54,7 +54,7 @@ The site can sync products, categories and enquiries to Supabase using **dedicat
 
 After that: admin login uses your real Supabase account (checked against `apex_admin_users`), catalogue edits sync to the database for every visitor, and enquiries are stored in `apex_enquiries`.
 
-Until setup is complete the site runs in **demo mode** (localStorage + the fallback login from `js/data.js → ADMIN`), so nothing breaks in the meantime.
+Admin login is verified live with Supabase Auth (email + password checked against `apex_admin_users`) every time Admin is opened — there is no demo/fallback login. If Supabase is unreachable, the login simply shows an error instead of letting anyone in.
 
 ## Deploy to Render
 

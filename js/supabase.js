@@ -40,18 +40,19 @@ export async function sbSignIn(email, password) {
   return { ok: true };
 }
 
-export async function sbSession() {
+// Clears any saved Supabase session locally (no network call). Used when
+// Admin is opened/closed so the password is asked and verified with
+// Supabase on every Admin visit — never silently reused from storage.
+export async function sbClearSession() {
   const sb = await client();
-  if (!sb) return null;
-  try {
-    const { data } = await sb.auth.getSession();
-    return data?.session || null;
-  } catch { return null; }
+  if (!sb) return;
+  try { await sb.auth.signOut({ scope: "local" }); } catch { /* noop */ }
 }
 
 export async function sbSignOut() {
   const sb = await client();
-  if (sb) { try { await sb.auth.signOut(); } catch { /* noop */ } }
+  if (!sb) return;
+  try { await sb.auth.signOut(); } catch { await sbClearSession(); }
 }
 
 /* ---------------- catalogue ---------------- */

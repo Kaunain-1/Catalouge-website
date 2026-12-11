@@ -1,6 +1,7 @@
-// Apex Pipes — simple admin page (frontend demo).
-// Login is a demonstration gate only (not secure): admin@apexpipes.example / apex123
-// Products & categories persist in localStorage via app.js state setters.
+// Apex Pipes — simple admin page.
+// The password is asked on every Admin open and verified live with
+// Supabase Auth (+ apex_admin_users allowlist). No demo/local bypass.
+// Products & categories persist via app.js state (synced to Supabase).
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -12,11 +13,7 @@ const textToSpecs = (t) => Object.fromEntries(lines(t).map((l) => {
   return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : [l, ""];
 }).filter(([k]) => k));
 
-import { ADMIN } from "./data.js";
-const DEMO_EMAIL = ADMIN.email;
-const DEMO_PASS = ADMIN.password;
 const sbConfigured = () => !!(window.APP_CONFIG?.supabaseUrl && window.APP_CONFIG?.supabaseAnonKey);
-const SESSION_KEY = "apex-admin";
 
 let api = null;
 let tab = "products";
@@ -24,23 +21,16 @@ let editingId = null;      // product id being edited, "__new__" for add, null =
 let editingCat = null;     // category name being edited
 let searchQ = "";
 
-// Persistent sign-in: demo flag lives in localStorage (survives browser
-// restarts); in Supabase mode the SDK's own persisted session is probed too.
-// Only an explicit Logout clears it.
-const authed = () => { try { return !!localStorage.getItem(SESSION_KEY); } catch { return false; } };
-async function ensureAuthed() {
-  if (authed()) return true;
-  if (sbConfigured()) {
-    try {
-      const sbm = await import("./supabase.js");
-      const session = await sbm.sbSession();
-      if (session) {
-        try { localStorage.setItem(SESSION_KEY, "sb"); } catch { /* noop */ }
-        return true;
-      }
-    } catch { /* fall through to login */ }
-  }
-  return false;
+// Ask-password-every-time mode: `verified` is in-memory only and lasts
+// for the current Admin visit. Opening Admin clears any saved Supabase
+// session first, so a password is always entered and verified with
+// Supabase via sbSignIn() before the panel can open.
+let verified = false;
+async function clearSupabaseSession() {
+  verified = false;
+  try { localStorage.removeItem("apex-admin"); } catch { /* legacy flag cleanup */ }
+  if (!sbConfigured()) return;
+  try { const sbm = await import("./supabase.js"); await sbm.sbClearSession(); } catch { /* noop */ }
 }
 const root = () => $("#adminRoot");
 
@@ -68,9 +58,10 @@ export function initAdmin(apiArg) {
 async function openAdmin() {
   const r = root();
   if (!r) return;
+  if (verified && !r.hidden) return;
   r.hidden = false;
   document.body.style.overflow = "hidden";
-  await ensureAuthed();
+  await clearSupabaseSession();
   render();
 }
 
@@ -78,13 +69,14 @@ function closeAdmin(fromHash = false) {
   const r = root();
   if (r) { r.hidden = true; r.innerHTML = ""; }
   document.body.style.overflow = "";
+  clearSupabaseSession();
   editingId = null; editingCat = null;
   if (!fromHash && location.hash.startsWith("#/admin")) history.replaceState(null, "", "#/");
   api?.onChange?.();
 }
 
 function render() {
-  if (!authed()) return renderLogin();
+  if (!verified) return renderLogin();
   const r = root();
   r.innerHTML = `
     <div class="admin-view">
@@ -102,12 +94,12 @@ function render() {
       <div class="admin-content" id="adminContent"></div>
       <div class="admin-foot">
         <button class="btn btn-outline btn-sm" type="button" id="admReset">Reset demo data</button>
-        <span>Demo admin — changes save in this browser only.</span>
+        <span>Admin changes sync to Supabase.</span>
       </div>
     </div>`;
   $("#admBack").addEventListener("click", () => closeAdmin());
   $("#admLogout").addEventListener("click", async () => {
-    try { localStorage.removeItem(SESSION_KEY); } catch { /* noop */ }
+    verified = false;
     if (sbConfigured()) {
       try { const sbm = await import("./supabase.js"); await sbm.sbSignOut(); } catch { /* noop */ }
     }
@@ -146,12 +138,12 @@ function renderLogin() {
         <p>Sign in to add or edit products and categories.</p>
         <div class="field">
           <label for="admEmail">Email</label>
-          <input id="admEmail" name="email" type="email" autocomplete="off" spellcheck="false" placeholder="${DEMO_EMAIL}">
+          <input id="admEmail" name="email" type="email" autocomplete="off" spellcheck="false" placeholder="Enter your admin email">
         </div>
         <div class="field">
           <label for="admPass">Password</label>
-          <input id="admPass" name="password" type="password" autocomplete="off" placeholder="•••••••">
-          <p class="field-error" id="loginError">Incorrect email or password. Demo login: ${DEMO_EMAIL} / ${DEMO_PASS}</p>
+          <input id="admPass" name="password" type="password" autocomplete="off" placeholder="Enter password">
+          <p class="field-error" id="loginError">Incorrect email or password.</p>
         </div>
         <button class="btn btn-accent" type="submit" style="width:100%">Login</button>
         <button class="btn btn-ghost btn-sm" type="button" id="loginBack" style="width:100%; margin-top:8px;">← Back to website</button>
@@ -169,23 +161,19 @@ function renderLogin() {
       $("#admPass").setAttribute("aria-invalid", "true");
       $("#admEmail").focus();
     };
-    const succeed = (mode) => {
-      try { localStorage.setItem(SESSION_KEY, mode); } catch { /* noop */ }
+    if (!em || !pw) return showError("Please enter your email and password.");
+    if (!sbConfigured()) return showError("Supabase sign-in is not configured on this site.");
+    try {
+      const sbm = await import("./supabase.js");
+      const res = await sbm.sbSignIn(em, pw);
+      if (!res.ok) return showError(res.error || "Unable to sign in. Please try again.");
+      verified = true;
       tab = "products";
       render();
-      toast(mode === "sb" ? "Welcome, Admin." : "Demo login — create your Supabase admin user to secure access.");
-    };
-    if (sbConfigured()) {
-      try {
-        const sbm = await import("./supabase.js");
-        const res = await sbm.sbSignIn(em, pw);
-        if (res.ok) return succeed("sb");
-        if (em === DEMO_EMAIL && pw === DEMO_PASS) return succeed("demo");
-        return showError(res.error || "Unable to sign in.");
-      } catch { /* fall through to demo check below */ }
+      toast("Welcome, Admin.");
+    } catch {
+      showError("Unable to sign in. Please check your connection and try again.");
     }
-    if (em === DEMO_EMAIL && pw === DEMO_PASS) return succeed("demo");
-    showError(`Incorrect email or password. Demo login: ${DEMO_EMAIL} / ${DEMO_PASS}`);
   });
   if (window.matchMedia?.("(pointer: fine)").matches) $("#admEmail")?.focus();
 }
