@@ -182,7 +182,6 @@ html::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, var(--
 .admin-login-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: min(400px, 100%); box-shadow: var(--shadow); }
 .admin-login-card h2 { font-size: 24px; font-weight: 800; color: var(--navy-dark); margin-bottom: 6px; }
 .admin-login-card > p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
-.demo-note { border: 1px dashed var(--orange); background: #fdf3ec; border-radius: 10px; padding: 11px 13px; font-size: 12.5px; color: #8a4a12; margin-bottom: 18px; }
 .admin-view { position: fixed; inset: 0; z-index: 90; background: var(--alt); overflow-y: auto; overscroll-behavior: contain; }
 .admin-top { background: var(--navy-dark); color: #fff; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .admin-top strong { font-size: 17px; }
