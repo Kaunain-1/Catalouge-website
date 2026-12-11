@@ -8,6 +8,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "start": "node utils/serve.js"
+    "start": "node utils/serve.js",
+    "build": "node utils/build-static.js"
   }
 }
