@@ -40,6 +40,15 @@ export async function sbSignIn(email, password) {
   return { ok: true };
 }
 
+export async function sbSession() {
+  const sb = await client();
+  if (!sb) return null;
+  try {
+    const { data } = await sb.auth.getSession();
+    return data?.session || null;
+  } catch { return null; }
+}
+
 export async function sbSignOut() {
   const sb = await client();
   if (sb) { try { await sb.auth.signOut(); } catch { /* noop */ } }

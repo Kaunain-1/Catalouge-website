@@ -24,7 +24,24 @@ let editingId = null;      // product id being edited, "__new__" for add, null =
 let editingCat = null;     // category name being edited
 let searchQ = "";
 
-const authed = () => { try { return !!sessionStorage.getItem(SESSION_KEY); } catch { return false; } };
+// Persistent sign-in: demo flag lives in localStorage (survives browser
+// restarts); in Supabase mode the SDK's own persisted session is probed too.
+// Only an explicit Logout clears it.
+const authed = () => { try { return !!localStorage.getItem(SESSION_KEY); } catch { return false; } };
+async function ensureAuthed() {
+  if (authed()) return true;
+  if (sbConfigured()) {
+    try {
+      const sbm = await import("./supabase.js");
+      const session = await sbm.sbSession();
+      if (session) {
+        try { localStorage.setItem(SESSION_KEY, "sb"); } catch { /* noop */ }
+        return true;
+      }
+    } catch { /* fall through to login */ }
+  }
+  return false;
+}
 const root = () => $("#adminRoot");
 
 function toast(msg) {
@@ -48,11 +65,12 @@ export function initAdmin(apiArg) {
   if ((location.hash || "").startsWith("#/admin")) openAdmin();
 }
 
-function openAdmin() {
+async function openAdmin() {
   const r = root();
   if (!r) return;
   r.hidden = false;
   document.body.style.overflow = "hidden";
+  await ensureAuthed();
   render();
 }
 
@@ -89,7 +107,7 @@ function render() {
     </div>`;
   $("#admBack").addEventListener("click", () => closeAdmin());
   $("#admLogout").addEventListener("click", async () => {
-    try { sessionStorage.removeItem(SESSION_KEY); } catch { /* noop */ }
+    try { localStorage.removeItem(SESSION_KEY); } catch { /* noop */ }
     if (sbConfigured()) {
       try { const sbm = await import("./supabase.js"); await sbm.sbSignOut(); } catch { /* noop */ }
     }
@@ -123,17 +141,16 @@ function render() {
 function renderLogin() {
   root().innerHTML = `
     <div class="admin-login-wrap">
-      <form class="admin-login-card" id="loginForm" novalidate>
+      <form class="admin-login-card" id="loginForm" novalidate autocomplete="off">
         <h2>Admin Login</h2>
         <p>Sign in to add or edit products and categories.</p>
-        <p class="demo-note">Frontend demo only — not secure. Use <strong>${DEMO_EMAIL}</strong> / <strong>${DEMO_PASS}</strong> (editable in <code>js/data.js → ADMIN</code>).${sbConfigured() ? "<br>Supabase sign-in is also enabled — use your Supabase admin account; the demo login above works as fallback." : ""}</p>
         <div class="field">
           <label for="admEmail">Email</label>
-          <input id="admEmail" name="email" type="email" autocomplete="username" spellcheck="false" placeholder="${DEMO_EMAIL}">
+          <input id="admEmail" name="email" type="email" autocomplete="off" spellcheck="false" placeholder="${DEMO_EMAIL}">
         </div>
         <div class="field">
           <label for="admPass">Password</label>
-          <input id="admPass" name="password" type="password" autocomplete="current-password" placeholder="•••••••">
+          <input id="admPass" name="password" type="password" autocomplete="off" placeholder="•••••••">
           <p class="field-error" id="loginError">Incorrect email or password. Demo login: ${DEMO_EMAIL} / ${DEMO_PASS}</p>
         </div>
         <button class="btn btn-accent" type="submit" style="width:100%">Login</button>
@@ -153,7 +170,7 @@ function renderLogin() {
       $("#admEmail").focus();
     };
     const succeed = (mode) => {
-      try { sessionStorage.setItem(SESSION_KEY, mode); } catch { /* noop */ }
+      try { localStorage.setItem(SESSION_KEY, mode); } catch { /* noop */ }
       tab = "products";
       render();
       toast(mode === "sb" ? "Welcome, Admin." : "Demo login — create your Supabase admin user to secure access.");
