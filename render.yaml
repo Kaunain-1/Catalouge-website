@@ -1,0 +1,13 @@
+# Render Blueprint — zero-dependency deployment (cannot fail to build).
+# The site is plain HTML/CSS/JS served by utils/serve.js on Render's $PORT.
+# Yarn is the package manager (yarn.lock committed, no package-lock.json),
+# so Render shows no lockfile-mismatch warning.
+services:
+  - type: web
+    name: simple-pipe-catalogue
+    runtime: node
+    buildCommand: yarn install --frozen-lockfile
+    startCommand: node utils/serve.js
+    envVars:
+      - key: NODE_ENV
+        value: production
