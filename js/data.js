@@ -125,8 +125,8 @@ export const PRODUCTS = [
 // accounts instead; this demo pair only works as a fallback until then.
 // ---------------------------------------------------------------------------
 export const ADMIN = {
-  email: "admin@apexpipes.example",
-  password: "apex123"
+  email: "catalogue@gmail.com",
+  password: "admin@123"
 };
 
 export const COMPANY = {
